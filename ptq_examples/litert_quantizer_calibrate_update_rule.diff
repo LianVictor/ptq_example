@@ -1,0 +1,23 @@
+--- a/litert_quantizer/quantizer.py	2026-12-06 23:44:23.748421532 -0800
++++ b/litert_quantizer/quantizer.py	2026-12-06 23:44:23.785790157 -0800
+@@ -384,6 +384,7 @@
+       previous_calibration_result: Optional[_CalibrationResult] = None,
+       num_threads: int = 16,
+       mode: _CalibrationMode = _CalibrationMode.CALIBRATION_PRESERVE_ALL_TENSORS,
++      qsv_update_func=None,
+   ) -> _CalibrationResult:
+     """Calibrates the float model (required by static range quantization).
+ 
+@@ -417,10 +418,12 @@
+           ' CALIBRATION_PROFILER_BASED.'
+       )
+ 
++    ctor_kwargs = {} if qsv_update_func is None else {"qsv_update_func": qsv_update_func}
+     calib = calibrator.Calibrator(
+         self._float_model_buffer,  # pyrefly: ignore[bad-argument-type]
+         num_threads=num_threads,
+         mode=mode,
++        **ctor_kwargs,
+     )
+     if previous_calibration_result is not None:
+       calib.load_model_qsvs(previous_calibration_result)
